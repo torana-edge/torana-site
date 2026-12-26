@@ -68,8 +68,32 @@ test("homepage exposes named capabilities and registry-backed featured plugins",
   assert.match(capabilities, /href="\/plugins\/submit\/"/);
   const featured = [...html.matchAll(/\bdata-featured-plugin="([^"]+)"/g)].map(match => match[1]);
   assert.equal(featured.length, 3);
+  assert.equal(featured[0], "pii_guard", "Lead with the guard used in the quickstart");
   assert.equal(new Set(featured).size, featured.length, "Featured examples must be distinct");
   for (const name of featured) assert.ok(registry.plugins.some(plugin => plugin.name === name));
+});
+
+test("quickstart keeps the two reads and feed check before optional plugins", () => {
+  for (const page of ["quickstart/index.html", "_markdown/quickstart/index.md"]) {
+    const body = readFileSync(path.join(root, page), "utf8");
+    const steps = [
+      "torana plugin install pii_guard",
+      "torana plugin inspect pii_guard",
+      "ENVIRONMENT=staging\nPAYMENT_API_KEY=sk_test_torana_demo_not_a_real_key_123",
+      "Read demo.txt",
+      "torana feed",
+      "transformed_by",
+      "head -n 1 demo.txt",
+      "ENVIRONMENT=staging",
+      "torana plugin install pii",
+    ];
+    let cursor = 0;
+    for (const step of steps) {
+      const index = body.indexOf(step, cursor);
+      assert.notEqual(index, -1, `${page}: missing or misplaced ${step}`);
+      cursor = index + step.length;
+    }
+  }
 });
 
 test("homepage request diagram retains accessible labels and visual flow nodes", () => {

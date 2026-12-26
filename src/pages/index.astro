@@ -7,7 +7,7 @@ const copy: Record<string, { description: string }> = descriptions;
 import { installCommand, windowsInstallCommand, releaseURL } from "../data/install";
 import RequestFlow from "../components/RequestFlow.astro";
 import InstallCommand from "../components/InstallCommand.astro";
-const featuredPlugins = ["pii", "usage_logger", "tool_governor"]
+const featuredPlugins = ["pii_guard", "usage_logger", "tool_governor"]
   .map(name => plugins.find(plugin => plugin.name === name)!);
 ---
 
@@ -24,7 +24,7 @@ const featuredPlugins = ["pii", "usage_logger", "tool_governor"]
         <p class="muted"><a href={releaseURL}>Direct downloads ↗</a></p>
       </div>
       <div class="actions" data-reveal style="--i:3">
-        <a class="button primary" href="/quickstart/">Try Torana locally <span aria-hidden="true">→</span></a>
+        <a class="button primary" href="/quickstart/">Try the secret guard <span aria-hidden="true">→</span></a>
         <a class="button" href="https://github.com/torana-edge/torana-edge">Explore the source ↗</a>
       </div>
       <p class="muted">Runs on your machine. No cloud deployment or Torana account required.</p>
@@ -74,10 +74,10 @@ const featuredPlugins = ["pii", "usage_logger", "tool_governor"]
     <div class="frame quick-grid">
       <div>
         <h2 class="display">One binary. One local port.</h2>
-        <p>Start, stop, inspect requests and manage your plugins from the terminal. Try a focused local model checking tool output while your agent keeps using its hosted model. No local model yet? Start with usage logging or deterministic checks.</p>
-        <a class="button" href="/quickstart/">Open the walkthrough →</a>
+        <p>Ask your agent to read a file with a fake API key. See <code>pii_guard</code> withhold the tool result in Live Feed, then ask for just the safe line. The guard runs locally without a scanner model.</p>
+        <a class="button" href="/quickstart/">Try the two reads →</a>
       </div>
-      <p class="quick-outcome">Send one request through the proxy. See it in the local feed. Then add a plugin.</p>
+      <p class="quick-outcome">Switch coding agents. Keep the same guard.</p>
     </div>
   </section>
 
