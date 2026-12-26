@@ -12,7 +12,8 @@
     "0.2.2": "sha256:62e7f156b11431f347bf9a04e055fc2dfccb84c21db343fe287d8042ab6bfa33"
   },
   "decision_router": {
-    "0.6.1": "sha256:92c604ad6f0a9212cc971c9cdf5a7105142742a1944baf394fdb00853153f9c2"
+    "0.6.1": "sha256:92c604ad6f0a9212cc971c9cdf5a7105142742a1944baf394fdb00853153f9c2",
+    "0.6.2": "sha256:187734e649fb2031c3015415e54dbc7bf6cc2ae028ed70da4ced47b59253d7f3"
   },
   "keyword_compactor": {
     "0.6.2": "sha256:491b9b456e8e26a7c96aa064931ad1cf79ce78dadfbd3a6cc794fd379e5ebd7c"

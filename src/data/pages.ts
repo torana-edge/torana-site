@@ -38,7 +38,7 @@ export const pages: SitePage[] = [
     path: "/quickstart/",
     label: "Quickstart",
     title: "Quickstart — Torana",
-    description: "Install Torana and route a coding agent through your local proxy.",
+    description: "Route your coding agent through Torana, use pii_guard to withhold a fake key from a model request, then read just the safe line.",
     section: "Start here",
   },
   {

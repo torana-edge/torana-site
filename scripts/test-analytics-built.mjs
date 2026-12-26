@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { parse as parseYAML } from "yaml";
 import { analyticsWebsiteId, analyticsHeaders } from "../src/lib/analytics-config.mjs";
 
@@ -8,6 +9,26 @@ const root = new URL("../dist/", import.meta.url);
 const websiteId = analyticsWebsiteId(true, process.env.PUBLIC_ANALYTICS_ENABLED, process.env.PUBLIC_UMAMI_WEBSITE_ID);
 const baseline = readFileSync(new URL("../src/config/security-headers.txt", import.meta.url), "utf8");
 const pages = readdirSync(root, { recursive: true }).filter(name => name.endsWith(".html"));
+
+test("every indexed page passes the built tracker's explicit route allowlist", () => {
+  const loader = readFileSync(new URL("analytics.js", root), "utf8");
+  for (const name of pages) {
+    const html = readFileSync(new URL(name, root), "utf8");
+    if (/<meta name="robots" content="noindex/.test(html)) continue;
+    const page = html.match(/rel="canonical" href="https:\/\/torana.sh([^"?#]*)"/)?.[1];
+    assert.ok(page, name);
+    const scripts = [];
+    runInNewContext(loader, {
+      URL, navigator: {}, window: { location: new URL(page, "https://torana.sh") },
+      document: {
+        currentScript: { dataset: { page, websiteId: "00000000-0000-4000-8000-000000000001" } },
+        addEventListener() {}, createElement: () => ({ dataset: {}, addEventListener() {} }),
+        head: { append: script => scripts.push(script) },
+      },
+    });
+    assert.equal(scripts.length, 1, `Review ${page} for the allowlist in public/analytics.js`);
+  }
+});
 
 test("every built page agrees with the explicit deployment config and generated CSP", () => {
   assert.ok(statSync(new URL("_headers", root)).isFile(), "Cloudflare requires a file at /_headers");

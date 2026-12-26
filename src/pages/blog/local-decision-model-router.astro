@@ -146,7 +146,8 @@ const shadowConfig = `{
     </ul>
     <h3>Prompt set</h3>
     <p>48 synthetic coding requests, each labelled with the tier we'd expect: 15 routine, 12 normal implementation, 14 hard reasoning and 7 that should <code>hold</code> (vague follow-ups like "Do it.", environment problems, explicit "keep the model"). It includes probes: a quoted prompt-injection, a Hindi and a Spanish request, and a short but hard one. The labels are our rubric, not ground truth about which model a task needs.</p>
-    <details class="fold"><summary>All 48 prompts</summary>
+    <details class="fold"><summary>Prompt examples and summaries with expected tiers</summary>
+    <p>We shortened or paraphrased some prompts, so a rerun using this list can only approximate the original experiment. The group headings and probe notes reveal our expected tiers. For a blind comparison, use fresh prompts and keep the labels hidden until you've recorded the router's predictions.</p>
     <ul>{prompts.map(p => <li><strong>{p[0]}:</strong> {p[1]}</li>)}</ul>
     </details>
     <h3>What Laya receives and returns</h3>

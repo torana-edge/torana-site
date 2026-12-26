@@ -2,6 +2,8 @@
 
 ## Local development
 
+Astro requires Node.js 22.23.4 or later. CI uses Node.js 22.
+
 ```sh
 npm ci
 npm run dev
@@ -12,7 +14,16 @@ npm run dev
 ```sh
 npm test
 npm run registry:check -- ../torana-plugins
+npm run check:dependencies
 ```
+
+The `css-select` overrides let the Markdown converter's HTML parser
+(`node-html-parser`) and Astro's SVG optimizer (`svgo`) use the patched
+`domutils` dependency. The optimizer needs a separate `css-what` override
+because it also imports that parser directly.
+Remove each override when its consumers support the patched version. Compare
+generated HTML and Markdown using the same analytics settings and check SVG
+output when changing either override.
 
 `npm test` runs the unit tests, builds the site, then checks built pages. For a
 quick theme/menu check use `npm run test:unit`; `npm run test:built` checks an
