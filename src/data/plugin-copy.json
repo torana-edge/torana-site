@@ -1,7 +1,7 @@
 {
   "decision_router": {
     "title": "Route harder requests with explicit control",
-    "description": "Compare configured model candidates, suggest a switch you can confirm, or apply an approved automatic escalation policy while keeping routing decisions visible.",
+    "description": "Suggest a model switch or allow automatic escalation. The router ignores classifier replies marked incomplete or low confidence. Local rules can still act on signals such as repeated tool failures.",
     "guide": "https://github.com/torana-edge/torana-plugins/blob/main/plugins/decision_router/README.md"
   },
   "usage_logger": {
@@ -36,12 +36,12 @@
   },
   "compactor": {
     "title": "Summarize selected historical tool results",
-    "description": "Use an operator-bound model for eligible older tool output, only when the estimated benefit clears the cache-rewrite and summarizer-cost gate. Your harness can inspect the active limits without triggering a model call.",
+    "description": "Model summaries send eligible tool output and excerpts from up to five recent messages to the selected provider when the estimated benefit exceeds the cost. Local rules can shorten content independently.",
     "guide": "https://github.com/torana-edge/torana-plugins/blob/main/plugins/compactor/README.md"
   },
   "pii": {
     "title": "Check tool output with your local model",
-    "description": "Use an operator-bound local model for contextual checks before new tool output—including failed commands—reaches the primary provider. Your harness can ask for value-free categories and line numbers from the latest protection.",
+    "description": "Send eligible tool output, including failed commands, to the scanner you select before it reaches the primary provider. Choose a local scanner to keep this additional check on your machine.",
     "guide": "https://github.com/torana-edge/torana-plugins/blob/main/plugins/pii/README.md"
   },
   "pii_guard": {
