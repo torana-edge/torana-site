@@ -30,7 +30,7 @@ export const product = {
 
   /** Tagged native binaries; maintained plugins have separate verified releases. */
   installation: "release" as const,
-  version: "0.1.1",
+  version: "0.1.3",
 
   /** One sentence, used wherever the project must introduce itself. */
   summary:

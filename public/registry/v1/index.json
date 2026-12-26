@@ -96,9 +96,10 @@
     {
       "id": "torana/decision_router",
       "name": "decision_router",
-      "latest": "0.6.1",
+      "latest": "0.6.2",
       "bundle_digests": {
-        "0.6.1": "sha256:92c604ad6f0a9212cc971c9cdf5a7105142742a1944baf394fdb00853153f9c2"
+        "0.6.1": "sha256:92c604ad6f0a9212cc971c9cdf5a7105142742a1944baf394fdb00853153f9c2",
+        "0.6.2": "sha256:187734e649fb2031c3015415e54dbc7bf6cc2ae028ed70da4ced47b59253d7f3"
       },
       "description": "Offers costed model advice, consent-based switches, or guarded automatic escalation.",
       "failure_mode": "pass",
