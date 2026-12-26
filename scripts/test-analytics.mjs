@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { analyticsWebsiteId, analyticsHeaders } from "../src/lib/analytics-config.mjs";
@@ -131,13 +132,13 @@ test("official tracker is explicitly manual, credential-free, and initialized on
   assert.equal(app.listeners.get("click").length, 1);
   const tracker = app.scripts[0];
   assert.equal(tracker.src, "https://cloud.umami.is/script.js");
-  assert.equal(tracker.integrity, "sha256-kah212dkb9W3cBtvq/l/ipmuU7lOfltY1GW60eXXY+A=");
+  assert.equal(tracker.integrity, "sha256-7L2ef8Pe7cIlEl0jfHzEODU0ExOri015Q19mu6NbN8A=");
   assert.equal(tracker.crossOrigin, "anonymous");
   assert.equal(tracker.referrerPolicy, "no-referrer");
   assert.equal(tracker.async, true);
   assert.deepEqual({ ...tracker.dataset }, {
     websiteId: website, hostUrl: "https://gateway.umami.is", autoTrack: "false", autoPageview: "false",
-    performance: "false", domains: "torana.sh", doNotTrack: "true", excludeSearch: "true", excludeHash: "true",
+    performance: "false", errors: "false", domains: "torana.sh", doNotTrack: "true", excludeSearch: "true", excludeHash: "true",
     fetchCredentials: "omit", beforeSend: "toranaAnalyticsBeforeSend",
   });
   app.emit("click", element());
@@ -147,12 +148,30 @@ test("official tracker is explicitly manual, credential-free, and initialized on
   assert.deepEqual(app.payloads, [{ website, hostname: "torana.sh", url: "/" }]);
 });
 
+// Keep ordinary tests offline. Fetch the public bytes only when explicitly
+// requested, without executing the vendor script or sending any events.
+if (process.env.CHECK_UMAMI_PIN === "1") {
+  test("Umami Cloud still permits anonymous loading and matches the reviewed pin", async () => {
+    const [tracker] = setup().scripts;
+    const origin = "https://torana.sh";
+    assert.equal(tracker.src, "https://cloud.umami.is/script.js");
+    const response = await fetch(tracker.src, {
+      headers: { Origin: origin }, credentials: "omit", redirect: "error", signal: AbortSignal.timeout(15_000),
+    });
+    assert.equal(response.status, 200);
+    assert.ok(["*", origin].includes(response.headers.get("access-control-allow-origin")), "Missing anonymous CORS access");
+    const digest = createHash("sha256").update(new Uint8Array(await response.arrayBuffer())).digest("base64");
+    assert.equal(`sha256-${digest}`, tracker.integrity, "Tracker changed. Review the source and browser behavior per docs/ANALYTICS.md before updating the pin.");
+  });
+}
+
 test("only known links count, with a static destination and placement and no URL contents", () => {
   const app = setup();
   app.load();
   for (const [href, destination] of [
     ["/quickstart/?secret=hidden#sensitive", "quickstart"], ["/how-it-works/#data-boundary", "how-it-works"],
     ["/docs/protocol-bridges/?model=private#configure", "protocol-bridges"],
+    ["/docs/mcp/?private=value", "mcp"], ["/blog/local-decision-model-router/?utm_content=private", "router-article"],
     ["https://github.com/torana-edge/torana-edge", "github"], ["https://github.com/torana-edge/torana-plugin-sdk", "sdk"],
     ["https://github.com/torana-edge/torana-edge/issues", "feedback"],
     ["https://github.com/torana-edge/torana-plugins/tree/main/plugins/usage_logger?private=value", "plugin-source"],
@@ -192,7 +211,7 @@ test("send guard drops unknown types and reconstructs payloads without arbitrary
   assert.deepEqual(JSON.parse(JSON.stringify(guard("event", incoming))), { website, hostname: "torana.sh", url: "/" });
   const safe = guard("event", { ...incoming, name: "key-link", data: { destination: "quickstart", placement: "body", email: "private@example.com" } });
   assert.deepEqual(JSON.parse(JSON.stringify(safe)), { website, hostname: "torana.sh", url: "/", name: "key-link", data: { destination: "quickstart", placement: "body" } });
-  for (const type of ["identify", "performance", "replay", "unknown"]) assert.equal(guard(type, incoming), false);
+  for (const type of ["identify", "performance", "error", "replay", "unknown"]) assert.equal(guard(type, incoming), false);
   for (const payload of [null, {}, { ...incoming, website: "other" }, { ...incoming, url: "/?token=secret" },
     { ...incoming, name: "unlisted" }, { ...incoming, name: "key-link", data: { destination: "private", placement: "body" } },
     { ...incoming, name: "key-link", data: { destination: "quickstart", placement: "private" } }]) assert.equal(guard("event", payload), false);

@@ -4,7 +4,7 @@
   const page = script?.dataset.page;
   const pages = new Map([
     ["/", "home"], ["/quickstart/", "quickstart"], ["/how-it-works/", "how-it-works"],
-    ["/docs/", "docs"], ["/docs/support/", "support"],
+    ["/docs/", "docs"], ["/docs/support/", "support"], ["/docs/mcp/", "mcp"],
     ["/docs/protocol-bridges/", "protocol-bridges"],
     ["/docs/plugin-installation/", "plugin-installation"],
     ["/docs/plugin-authoring/", "plugin-authoring"],
@@ -12,6 +12,7 @@
     ["/blog/", "blog"], ["/blog/why-torana/", "origin-article"],
     ["/blog/context-compaction-negative-result/", "compaction-article"],
     ["/blog/local-models-tool-output/", "pii-article"],
+    ["/blog/local-decision-model-router/", "router-article"],
     ["/privacy/", "privacy"],
   ]);
   const destinations = new Set([...pages.values(), "github", "sdk", "plugin-source", "feedback", "contribute"]);
@@ -120,9 +121,9 @@
 
   const tracker = document.createElement("script");
   tracker.src = "https://cloud.umami.is/script.js";
-  // Reviewed Cloud bytes, 2026-10-04. A vendor update fails closed until its
+  // Reviewed Cloud bytes, 2026-12-27. A vendor update fails closed until its
   // source and browser behavior are reviewed and this pin is deliberately updated.
-  tracker.integrity = "sha256-kah212dkb9W3cBtvq/l/ipmuU7lOfltY1GW60eXXY+A=";
+  tracker.integrity = "sha256-7L2ef8Pe7cIlEl0jfHzEODU0ExOri015Q19mu6NbN8A=";
   tracker.crossOrigin = "anonymous";
   tracker.async = true;
   tracker.referrerPolicy = "no-referrer";
@@ -131,6 +132,7 @@
   tracker.dataset.autoTrack = "false";
   tracker.dataset.autoPageview = "false";
   tracker.dataset.performance = "false";
+  tracker.dataset.errors = "false";
   tracker.dataset.domains = "torana.sh";
   tracker.dataset.doNotTrack = "true";
   tracker.dataset.excludeSearch = "true";

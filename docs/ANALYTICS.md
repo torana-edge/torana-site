@@ -51,8 +51,8 @@ source review and matching tests. There is no inline script exception, wildcard,
 proxy fallback, or automatic provider initialization.
 
 The Cloud script is pinned with browser-enforced Subresource Integrity and
-`crossOrigin="anonymous"`. The reviewed SHA-256 is
-`f91822332c2a13f91e8fe29c0aeb169497cb1d870d31a099c5ecc8bea58ea3ac`;
+`crossOrigin="anonymous"`. The SHA-256 reviewed on 2026-12-27 is
+`ecbd9e7fc3deedc225125d237c7cc43835341313ab8b4d79435f66bba35b37c0`.
 `public/analytics.js` contains its equivalent `sha256-…` Base64 integrity value.
 The provider currently permits the required anonymous CORS request. A changed
 script or missing CORS permission stops analytics before any provider code runs;
@@ -60,8 +60,10 @@ the site continues to work, with no unpinned retry or fallback. Because the
 provider URL is unversioned, a routine Umami update can pause collection until
 we review and update this pin.
 
-Check the public script for changes before a release and when collection
-unexpectedly stops. To update it, review the new tracker source and its behavior
+Run `npm run check:analytics` before a release and when collection unexpectedly
+stops. This opt-in check fetches the public script, verifies anonymous CORS
+access and compares its bytes with the pin. It never executes the downloaded
+code or sends events. To update it, review the new tracker source and its behavior
 (especially manual initialization, payloads, storage, and collector hosts), then
 compute its SHA-256 from the exact served bytes. Update the integrity value,
 matching unit assertion, and review date/hash here in one PR. Verify in a browser
@@ -78,21 +80,23 @@ The event vocabulary is deliberately small:
 | Page view | Known canonical `url`; query strings and fragments are omitted |
 | `key-link` | Fixed `destination` and `placement` (`header`, `body`, `footer`) for known site/project links; same-page contents links are excluded |
 | `command-copy` | `action=plugin-install` and placement, only after a marked registry command is successfully copied |
+| `launch-visit` | Fixed source, medium and post labels only for the published LinkedIn link to the PII article |
 
 Each payload uses a fixed website hostname. Recognized referral hosts map to
-fixed origins for GitHub, LinkedIn, Reddit, Hacker News, X, Google, Bing, and
-DuckDuckGo. Referrer paths, search parameters, and fragments are never sent;
-unrecognized, same-site, or absent referrers remain unattributed. This is partial
-source attribution, not campaign/UTM tracking. No text, form values, clipboard
-contents, custom identities, screen dimensions, or arbitrary metadata enter the
-payload. Umami's `identify`, recording, heatmap, and performance features are not
-enabled. Its ordinary request metadata can still produce pseudonymous session,
-visit, browser, and location statistics. The site adds no analytics cookies or
-persistent visitor ID; the tracker can read `umami.disabled` and keeps its response
-cache only in memory.
+fixed origins for GitHub, LinkedIn, Reddit, Hacker News, X, dev.to, Google, Bing, and
+DuckDuckGo. Referrer paths, search parameters, and fragments are never sent.
+Unrecognized, same-site, or absent referrers remain unattributed. The PII launch
+link is the only campaign recognized. No text, form values, clipboard contents,
+custom identities, screen dimensions, or arbitrary metadata enter the payload.
+Umami's `identify`, recording, heatmap, error and performance features are off.
+Ordinary request metadata can still produce pseudonymous session, visit, browser,
+and location statistics. The site adds no analytics cookies or persistent
+visitor ID. The tracker can read `umami.disabled` and keeps its response cache
+only in memory.
 
 When adding a public route or key destination, update the explicit vocabulary in
-`public/analytics.js`. A visitor who blocks the script or navigates before it loads
+`public/analytics.js`. The built tests exercise the loader on every indexed
+route. A visitor who blocks the script or navigates before it loads
 is not counted. There is no event queue, retry, or navigation delay. Counts do not
 prove installs, successful proxy runs, or completed reading.
 
